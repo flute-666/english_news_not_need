@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手書きマーク付き 英文読解</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4; --paper:#fbfcfd; --ink:#1b2430; --sub:#5b6776; --line:#d5dbe2; --panel:#ffffff; --accent:#1971c2;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#12161b;--paper:#1b2129;--ink:#e6eaf0;--sub:#98a3b1;--line:#2d3641;--panel:#252d37;--accent:#74c0fc}
+}
+:root[data-theme="dark"]{--bg:#12161b;--paper:#1b2129;--ink:#e6eaf0;--sub:#98a3b1;--line:#2d3641;--panel:#252d37;--accent:#74c0fc}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+
+.paper{position:relative;max-width:680px;margin:20px auto 140px;padding:36px 28px 44px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  font-family:"Newsreader",Georgia,"Times New Roman",serif}
+.paper h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 10px;font-weight:700}
+.meta{font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:13px;color:var(--sub);margin:0 0 26px}
+.paper p{font-size:20px;line-height:1.75;margin:0 0 1.1em}
+@media (max-width:600px){
+  .paper{margin:0 0 140px;border-radius:0;border-left:0;border-right:0;padding:28px 18px 36px}
+  .paper p{font-size:19px}
+}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;touch-action:auto}
+body.draw canvas{pointer-events:auto;touch-action:none}
+body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* floating controls, bottom-left */
+.dock{position:fixed;z-index:30;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.row{display:flex;gap:10px;align-items:center}
+.dock button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  min-height:46px;padding:0 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.dock button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dock button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#menu{width:52px;height:52px;padding:0;border-radius:50%;font-size:22px}
+#mode{min-height:52px;border-radius:26px;padding:0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 24px)}
+.panel[hidden]{display:none}
+.panel .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel button{box-shadow:none;min-width:46px}
+.panel .sw{width:46px;padding:0;border-radius:50%;border:3px solid var(--line)}
+.panel .sw[aria-pressed="true"]{border-color:var(--ink);background-clip:padding-box}
+.panel .sw[aria-pressed="true"]::after{content:"";}
+.lbl{font-size:12px;color:var(--sub);width:100%}
+.dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
+#ind{position:fixed;z-index:25;pointer-events:none;border:2px solid var(--ink);border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);display:none}
+</style>
+</head>
+<body>
+
+<article class="paper" id="paper">
+  <h1>Harbor Town Retires Its Last Paper Bus Ticket</h1>
+  <p class="meta">Local News &nbsp;|&nbsp; Updated November 22, 2026 &nbsp;|&nbsp; This is a fictional article for study.</p>
+
+  <p>After nearly sixty years, the town of Harbor Bay will stop selling paper bus tickets at the end of this month. City officials announced on Friday that all fares will be paid with a card or a phone app, a change they say will make travel faster and cut costs.</p>
+  <p>The decision has not pleased everyone. Some elderly residents worry that they will struggle to adapt to the new system. “I have used the same little blue ticket since I was a teenager,” said Margaret Doyle, 78, who rides the Route 4 bus every morning. “Now I have to learn something new just to go to the market.”</p>
+  <p>To address these concerns, the transport office plans to open help desks at three bus stations. Staff will explain how to load money onto a card, and volunteers from a nearby high school will offer free lessons on weekends. Officials also promised that people who cannot use a smartphone will still be able to buy a card in cash at local shops.</p>
+  <p>Supporters of the change point to the savings. Printing and handling paper tickets cost the town about 40,000 dollars each year, according to the mayor’s office. “That money can be spent on more frequent buses instead,” said transport director Daniel Okafor. He added that drivers lose less time at each stop when passengers simply tap a card.</p>
+  <p>Still, the debate is likely to continue. A public meeting is scheduled for next Tuesday evening, and residents are encouraged to share their opinions before the new system begins on December 1.</p>
+</article>
+
+<div id="ind"></div>
+
+<div class="dock">
+  <div class="panel" id="panel" hidden>
+    <div class="grp">
+      <button class="tool" data-tool="pen" aria-pressed="true">🖊️ ペン</button>
+      <button class="tool" data-tool="hl" aria-pressed="false">🖍️ 蛍光</button>
+    </div>
+    <div class="grp" id="colors">
+      <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="赤" aria-pressed="true"></button>
+      <button class="sw" data-c="#1971c2" style="background:#1971c2" aria-label="青" aria-pressed="false"></button>
+      <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="緑" aria-pressed="false"></button>
+      <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="黄" aria-pressed="false"></button>
+    </div>
+    <div class="grp">
+      <div class="lbl">消しゴム</div>
+      <button class="tool" data-tool="px" aria-pressed="false">🧽 ピクセル</button>
+      <button class="tool" data-tool="obj" aria-pressed="false">線ごと</button>
+    </div>
+    <div class="grp" id="sizes" hidden>
+      <div class="lbl">ピクセル消しゴムの太さ</div>
+      <button class="size" data-s="10" aria-pressed="false"><span class="dot" style="width:8px;height:8px"></span> 細</button>
+      <button class="size" data-s="24" aria-pressed="true"><span class="dot" style="width:14px;height:14px"></span> 中</button>
+      <button class="size" data-s="48" aria-pressed="false"><span class="dot" style="width:22px;height:22px"></span> 太</button>
+    </div>
+    <div class="grp">
+      <button id="undo">↩ 戻す</button>
+      <button id="clear">全消去</button>
+    </div>
+  </div>
+  <div class="row">
+    <button id="menu" aria-label="メニュー" aria-expanded="false">🖊️</button>
+    <button id="mode" aria-pressed="false">✋ スクロール</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var paper=document.getElementById('paper'), cv=document.createElement('canvas'), ctx=cv.getContext('2d');
+  paper.appendChild(cv);
+  var KEY='reading-marker-strokes-v1', strokes=[], cur=null, tool='pen', color='#e03131', esize=24, drawMode=false, dpr=window.devicePixelRatio||1;
+  var ICON={pen:'🖊️',hl:'🖍️',px:'🧽',obj:'🧽'};
+  var ind=document.getElementById('ind');
+
+  try{ var s=localStorage.getItem(KEY); if(s) strokes=JSON.parse(s)||[]; }catch(e){ strokes=[]; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(strokes)); }catch(e){} }
+
+  function fit(){
+    var r=paper.getBoundingClientRect();
+    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+    redraw();
+  }
+  function paint(st){
+    var w=cv.width/dpr, p=st.p; if(!p.length) return;
+    ctx.save();
+    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=st.c||'#000';
+    if(st.t==='hl'){ ctx.globalAlpha=.38; ctx.lineWidth=18; ctx.lineCap='butt'; }
+    else if(st.t==='px'){ ctx.globalCompositeOperation='destination-out'; ctx.lineWidth=st.w; }
+    else { ctx.lineWidth=2.6; }
+    ctx.beginPath(); ctx.moveTo(p[0][0]*w,p[0][1]*w);
+    if(p.length===1) ctx.lineTo(p[0][0]*w+.1,p[0][1]*w);
+    for(var i=1;i<p.length;i++) ctx.lineTo(p[i][0]*w,p[i][1]*w);
+    ctx.stroke(); ctx.restore();
+  }
+  function redraw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);
+    strokes.forEach(paint); if(cur&&cur.p) paint(cur);
+  }
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, r.width];
+  }
+  function objErase(q){
+    var before=strokes.length, rad=14/q[2];
+    strokes=strokes.filter(function(st){
+      if(st.t==='px') return true;
+      return !st.p.some(function(a){ return Math.hypot(a[0]-q[0],a[1]-q[1])<rad; });
+    });
+    if(strokes.length!==before) redraw();
+  }
+  function showInd(e){
+    if(tool!=='px'){ ind.style.display='none'; return; }
+    ind.style.width=ind.style.height=esize+'px';
+    ind.style.left=e.clientX+'px'; ind.style.top=e.clientY+'px'; ind.style.display='block';
+  }
+
+  cv.addEventListener('pointerdown',function(e){
+    if(!drawMode) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    var q=pos(e);
+    if(tool==='obj'){ cur={obj:true}; objErase(q); return; }
+    if(tool==='px'){ cur={t:'px',w:esize,p:[[q[0],q[1]]]}; showInd(e); redraw(); return; }
+    cur={t:tool,c:color,p:[[q[0],q[1]]]}; redraw();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!cur) return;
+    var q=pos(e);
+    if(cur.obj){ objErase(q); return; }
+    cur.p.push([q[0],q[1]]); showInd(e); redraw();
+  });
+  function end(){
+    if(!cur) return;
+    if(!cur.obj) strokes.push(cur);
+    cur=null; ind.style.display='none'; redraw(); save();
+  }
+  cv.addEventListener('pointerup',end);
+  cv.addEventListener('pointercancel',end);
+
+  var modeBtn=document.getElementById('mode'), menuBtn=document.getElementById('menu'), panel=document.getElementById('panel'), sizes=document.getElementById('sizes');
+  function setMode(on){
+    drawMode=on; document.body.classList.toggle('draw',on);
+    modeBtn.setAttribute('aria-pressed',on);
+    modeBtn.textContent=on?'✏️ 書く':'✋ スクロール';
+  }
+  function setMenu(open){
+    panel.hidden=!open; menuBtn.setAttribute('aria-expanded',open);
+    menuBtn.textContent=open?'✕':ICON[tool];
+  }
+  modeBtn.onclick=function(){ setMode(!drawMode); };
+  menuBtn.onclick=function(){ setMenu(panel.hidden); };
+
+  document.querySelectorAll('.tool').forEach(function(b){
+    b.onclick=function(){
+      tool=b.dataset.tool;
+      document.querySelectorAll('.tool').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+      sizes.hidden=(tool!=='px');
+      setMode(true);
+    };
+  });
+  document.querySelectorAll('.size').forEach(function(b){
+    b.onclick=function(){
+      esize=+b.dataset.s;
+      document.querySelectorAll('.size').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+    };
+  });
+  document.querySelectorAll('.sw').forEach(function(b){
+    b.onclick=function(){
+      color=b.dataset.c;
+      document.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+      if(tool!=='pen'&&tool!=='hl') document.querySelector('[data-tool="pen"]').click(); else setMode(true);
+    };
+  });
+  document.getElementById('undo').onclick=function(){ strokes.pop(); redraw(); save(); };
+  document.getElementById('clear').onclick=function(){
+    if(strokes.length && confirm('書き込みをすべて消しますか？')){ strokes=[]; redraw(); save(); }
+  };
+
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(paper); else window.addEventListener('resize',fit);
+  fit();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
