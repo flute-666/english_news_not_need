@@ -169,7 +169,7 @@ fetch(GAS_API_URL + "?func=get_readable_news")
       '<div class="meta">' + decodeURIComponent(heroNews.author) + '&nbsp;|&nbsp; ' + elapsedHour + ' hours ago</div>' +
       '</a>';
 
-      const subHeroNews = [newsDatas[(1 % numberOfNews)], newsDatas[(2 % numberOfNews)], newsDatas[(3 % numberOfNews)];
+      const subHeroNews = [newsDatas[(1 % numberOfNews)], newsDatas[(2 % numberOfNews)], newsDatas[(3 % numberOfNews)]];
       element = document.getElementById("sub-hero");
       element.innerHTML = subHeroNews.map(news => {
         return '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
