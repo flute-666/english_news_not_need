@@ -17,6 +17,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+img{max-wifth: 80%;height:auto;}
 .loading-paper{position:relatice;min-width:480px;min-height:640px;line-height:640px;margin:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:"newsreader";font-size:48px;}
 .paper{position:relative;max-width:880px;margin:20px auto 140px;padding:36px 28px 44px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
   font-family:"Newsreader",Georgia,"Times New Roman",serif}
@@ -108,21 +109,20 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
     .then(function(data) {
       if (data.success) {
         const element = document.getElementById("paper")
-        const paperWidth = window.getComputedStyle(element).width;
         
         const titleHTML = '<h1>' + decodeURIComponent(data.result.title) + '</h1>';
         const imageUrl = decodeURIComponent(data.result.urlToImage);
         const articleBody = data.result.content;
         const paragrafs = articleBody.split('\n\n');
+        const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));        
         const paragrafHTML = paragrafs.map(graf => {
           return '<p>' + decodeURIComponent(graf) + '</p>';
         }).join("");
-        const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));
         const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
         const paperHTML = 
           '<article class="paper" id="paper">' +
           titleHTML +
-          '<img src=' + imageUrl + ' width=' + paperWidth + '>' + 
+          '<img src=' + imageUrl + '>' + 
           '<p class="meta">By ' + data.result.author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
           paragrafHTML +
           '</article>';
