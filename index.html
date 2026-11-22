@@ -100,12 +100,12 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;mar
   <nav aria-label="カテゴリ">
     <div class="wrap">
       <ul id="tabs">
-        <li><button aria-pressed="true" data-cat="all">top</button></li>
-        <li><button aria-pressed="false" data-cat="国際">international</button></li>
-        <li><button aria-pressed="false" data-cat="経済">economy</button></li>
-        <li><button aria-pressed="false" data-cat="IT">IT・Science</button></li>
-        <li><button aria-pressed="false" data-cat="スポーツ">Sports</button></li>
-        <li><button aria-pressed="false" data-cat="文化">Culture</button></li>
+        <li><button aria-pressed="true" data-cat="all">Top</button></li>
+        <li><button aria-pressed="false" data-cat="international">International</button></li>
+        <li><button aria-pressed="false" data-cat="business">Business</button></li>
+        <li><button aria-pressed="false" data-cat="Technology">Technology</button></li>
+        <li><button aria-pressed="false" data-cat="sports">Sports</button></li>
+        <li><button aria-pressed="false" data-cat="entertainment">Entertainment</button></li>
       </ul>
     </div>
   </nav>
@@ -204,8 +204,8 @@ document.getElementById("tabs").addEventListener("click", e => {
   empty.hidden = n > 0;
 });
 
-const now = new Date(), w = ["日","月","火","水","木","金","土"];
-document.getElementById("today").textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日(${w[now.getDay()]})`;
+const now = new Date();
+document.getElementById("today").textContent = now.toLocaleString("en-US").slice(0,10);
 document.getElementById("time").textContent = now.toTimeString().slice(0,5);
 </script>
 </body>
