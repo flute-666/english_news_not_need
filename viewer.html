@@ -46,7 +46,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 
 /* floating controls, bottom-left */
 .dock{position:fixed;z-index:30;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .row{display:flex;gap:10px;align-items:center}
 .dock button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;
   min-height:46px;padding:0 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.16)}
@@ -54,14 +54,23 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 .dock button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 #menu{width:52px;height:52px;padding:0;border-radius:50%;font-size:22px}
 #mode{min-height:52px;border-radius:26px;padding:0 20px;font-weight:700}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.24);
-  display:flex;flex-direction:column;gap:14px;max-width:calc(100vw - 24px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 10px 2px;box-shadow:0 6px 24px rgba(0,0,0,.24);
+  display:flex;flex-direction:column;gap:2px;max-width:calc(100vw - 24px)}
 .panel[hidden]{display:none}
-.panel .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.panel button{box-shadow:none;min-width:46px}
-.panel .sw{width:46px;padding:0;border-radius:50%;border:3px solid var(--line)}
-.panel .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);width:100%}
+.panel .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.panel .tool,.panel .size{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;
+  min-height:40px;min-width:0;padding:0 8px;margin-bottom:-1px;font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
+.panel .tool[aria-pressed="true"],.panel .size[aria-pressed="true"]{background:none;color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.panel .grp{display:flex;gap:6px;align-items:center;padding:6px 0}
+.panel .grp[hidden]{display:none}
+.panel .size{margin:0;border-bottom:0;min-height:34px;padding:0 10px}
+.panel .size[aria-pressed="true"]{border-bottom:0;background:none}
+.panel .sw{width:34px;height:34px;min-height:34px;min-width:34px;padding:0;margin:0 3px 0 0;border-radius:50%;border:2px solid transparent;box-shadow:none}
+.panel .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
+.panel .acts{display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+.panel .act{background:none;border:0;border-radius:0;box-shadow:none;min-height:38px;min-width:0;padding:0 6px;font-size:13px;color:var(--sub)}
+.panel .act:hover{color:var(--ink)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--sub);margin-right:4px}
 .dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
 #ind{position:fixed;z-index:25;pointer-events:none;border:2px solid var(--ink);border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);display:none}
 </style>
@@ -78,9 +87,11 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 
 <div class="dock">
   <div class="panel" id="panel" hidden>
-    <div class="grp">
+    <div class="tabs">
       <button class="tool" data-tool="pen" aria-pressed="true">🖊️ Pen</button>
       <button class="tool" data-tool="hl" aria-pressed="false">🖍️ Marker</button>
+      <button class="tool" data-tool="px" aria-pressed="false">🧽 ピクセル</button>
+      <button class="tool" data-tool="obj" aria-pressed="false">🧽 線ごと</button>
     </div>
     <div class="grp" id="colors">
       <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="赤" aria-pressed="true"></button>
@@ -88,25 +99,20 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
       <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="緑" aria-pressed="false"></button>
       <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="黄" aria-pressed="false"></button>
     </div>
-    <div class="grp">
-      <div class="lbl">Eleaser</div>
-      <button class="tool" data-tool="px" aria-pressed="false">🧽 ピクセル</button>
-      <button class="tool" data-tool="obj" aria-pressed="false">線ごと</button>
-    </div>
     <div class="grp" id="sizes" hidden>
-      <div class="lbl">ピクセル消しゴムの太さ</div>
+      <span class="lbl">太さ</span>
       <button class="size" data-s="10" aria-pressed="false"><span class="dot" style="width:8px;height:8px"></span> 細</button>
       <button class="size" data-s="24" aria-pressed="true"><span class="dot" style="width:14px;height:14px"></span> 中</button>
       <button class="size" data-s="48" aria-pressed="false"><span class="dot" style="width:22px;height:22px"></span> 太</button>
     </div>
-    <div class="grp">
-      <button id="undo">↩ Undo</button>
-      <button id="clear">All Clear</button>
+    <div class="acts">
+      <button class="act" id="undo">↩ 戻す</button>
+      <button class="act" id="clear">All Clear</button>
     </div>
   </div>
   <div class="row">
     <button id="menu" aria-label="メニュー" aria-expanded="false">🖊️</button>
-    <button id="mode" aria-pressed="false">✋ Scroll</button>
+    <button id="mode" aria-pressed="false">✋ スクロール</button>
   </div>
 </div>
 
@@ -217,7 +223,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
   cv.addEventListener('pointerup',end);
   cv.addEventListener('pointercancel',end);
 
-  var modeBtn=document.getElementById('mode'), menuBtn=document.getElementById('menu'), panel=document.getElementById('panel'), sizes=document.getElementById('sizes');
+  var modeBtn=document.getElementById('mode'), menuBtn=document.getElementById('menu'), panel=document.getElementById('panel'), sizes=document.getElementById('sizes'), colorsEl=document.getElementById('colors');
   function setMode(on){
     drawMode=on; document.body.classList.toggle('draw',on);
     modeBtn.setAttribute('aria-pressed',on);
@@ -235,6 +241,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
       tool=b.dataset.tool;
       document.querySelectorAll('.tool').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
       sizes.hidden=(tool!=='px');
+      colorsEl.hidden=(tool==='px'||tool==='obj');
       setMode(true);
     };
   });
