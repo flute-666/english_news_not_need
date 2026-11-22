@@ -18,7 +18,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 img{max-width: 80%;height:auto;}
-.loading-paper{position:relatice;min-width:480px;min-height:640px;line-height:640px;margin:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:"newsreader";font-size:48px;}
+.loading-paper{position:relative;min-width:480px;min-height:640px;line-height:640px;margin:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:"newsreader";font-size:48px;}
 .paper{position:relative;max-width:880px;margin:20px auto 140px;padding:36px 28px 44px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
   font-family:"Newsreader",Georgia,"Times New Roman",serif}
 .paper h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 10px;font-weight:700}
@@ -66,8 +66,8 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 <div class="dock">
   <div class="panel" id="panel" hidden>
     <div class="grp">
-      <button class="tool" data-tool="pen" aria-pressed="true">🖊️ ペン</button>
-      <button class="tool" data-tool="hl" aria-pressed="false">🖍️ 蛍光</button>
+      <button class="tool" data-tool="pen" aria-pressed="true">🖊️ Pen</button>
+      <button class="tool" data-tool="hl" aria-pressed="false">🖍️ Marker</button>
     </div>
     <div class="grp" id="colors">
       <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="赤" aria-pressed="true"></button>
@@ -76,7 +76,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
       <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="黄" aria-pressed="false"></button>
     </div>
     <div class="grp">
-      <div class="lbl">消しゴム</div>
+      <div class="lbl">Eleaser</div>
       <button class="tool" data-tool="px" aria-pressed="false">🧽 ピクセル</button>
       <button class="tool" data-tool="obj" aria-pressed="false">線ごと</button>
     </div>
@@ -88,7 +88,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
     </div>
     <div class="grp">
       <button id="undo">↩ 戻す</button>
-      <button id="clear">全消去</button>
+      <button id="clear">All Clear</button>
     </div>
   </div>
   <div class="row">
@@ -119,20 +119,23 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
           return '<p>' + decodeURIComponent(graf) + '</p>';
         }).join("");
         const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-        const paperHTML = 
-          '<article class="paper" id="paper">' +
+        element.className = 'paper';
+        element.innerHTML =
           titleHTML +
-          '<img src=' + imageUrl + '>' + 
+          '<img src="' + imageUrl + '">' +
           '<p class="meta">By ' + data.result.author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
-          paragrafHTML +
-          '</article>';
-        element.outerHTML = paperHTML;
+          paragrafHTML;
+        if (window.markerAttach) window.markerAttach();
       }
+    })
+    .catch(function() {
+      var el = document.getElementById('paper');
+      if (el) el.textContent = 'I could not load the article.';
     });
 (function(){
   var paper=document.getElementById('paper'), cv=document.createElement('canvas'), ctx=cv.getContext('2d');
   paper.appendChild(cv);
-  var KEY='reading-marker-strokes-v1', strokes=[], cur=null, tool='pen', color='#e03131', esize=24, drawMode=false, dpr=window.devicePixelRatio||1;
+  var KEY='reading-marker-strokes-v1:'+newsId, strokes=[], cur=null, tool='pen', color='#e03131', esize=24, drawMode=false, dpr=window.devicePixelRatio||1;
   var ICON={pen:'🖊️',hl:'🖍️',px:'🧽',obj:'🧽'};
   var ind=document.getElementById('ind');
 
@@ -205,7 +208,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
   function setMode(on){
     drawMode=on; document.body.classList.toggle('draw',on);
     modeBtn.setAttribute('aria-pressed',on);
-    modeBtn.textContent=on?'✏️ 書く':'✋ スクロール';
+    modeBtn.textContent=on?'✏️ Write':'✋ Scroll';
   }
   function setMenu(open){
     panel.hidden=!open; menuBtn.setAttribute('aria-expanded',open);
@@ -237,9 +240,10 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
   });
   document.getElementById('undo').onclick=function(){ strokes.pop(); redraw(); save(); };
   document.getElementById('clear').onclick=function(){
-    if(strokes.length && confirm('書き込みをすべて消しますか？')){ strokes=[]; redraw(); save(); }
+    if(strokes.length && confirm('Are you sure you want to delete all?')){ strokes=[]; redraw(); save(); }
   };
 
+  window.markerAttach=function(){ if(cv.parentNode!==paper) paper.appendChild(cv); fit(); };
   if(window.ResizeObserver) new ResizeObserver(fit).observe(paper); else window.addEventListener('resize',fit);
   fit();
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
