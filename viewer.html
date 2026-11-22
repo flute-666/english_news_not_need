@@ -4,30 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>News Viewer</title>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef1f4; --paper:#fbfcfd; --ink:#1b2430; --sub:#5b6776; --line:#d5dbe2; --panel:#ffffff; --accent:#1971c2;
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#141b26; --sub:#5a6676; --line:#dfe3ea; --rule:#141b26;
+  --panel:#ffffff; --accent:#0b3b8c; --on-accent:#ffffff; --gut:20px;
+  --sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman","Noto Sans JP",serif;
+  color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
+@media (min-width:760px){:root{--gut:44px}}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#12161b;--paper:#1b2129;--ink:#e6eaf0;--sub:#98a3b1;--line:#2d3641;--panel:#252d37;--accent:#74c0fc}
+  :root:not([data-theme="light"]){--bg:#0b0f15;--surface:#11161e;--ink:#e8edf4;--sub:#93a1b5;--line:#263040;--rule:#e8edf4;--panel:#1b2330;--accent:#7aa7ff;--on-accent:#0b0f15;color-scheme:dark}
 }
-:root[data-theme="dark"]{--bg:#12161b;--paper:#1b2129;--ink:#e6eaf0;--sub:#98a3b1;--line:#2d3641;--panel:#252d37;--accent:#74c0fc}
+:root[data-theme="dark"]{--bg:#0b0f15;--surface:#11161e;--ink:#e8edf4;--sub:#93a1b5;--line:#263040;--rule:#e8edf4;--panel:#1b2330;--accent:#7aa7ff;--on-accent:#0b0f15;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
-img{max-width: 80%;height:auto;}
-.loading-paper{position:relative;min-width:480px;min-height:640px;line-height:640px;margin:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:"newsreader";font-size:48px;}
-.paper{position:relative;max-width:880px;margin:20px auto 140px;padding:36px 28px 44px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
-  font-family:"Newsreader",Georgia,"Times New Roman",serif}
-.paper h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 10px;font-weight:700}
-.meta{font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:13px;color:var(--sub);margin:0 0 26px}
-.paper p{font-size:20px;line-height:1.75;margin:0 0 1.1em}
-@media (max-width:600px){
-  .paper{margin:0 0 140px;border-radius:0;border-left:0;border-right:0;padding:28px 18px 36px}
-  .paper p{font-size:19px}
-}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--sans);line-height:1.65}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* masthead */
+.mast{width:calc(100% - 2 * var(--gut));max-width:calc(720px - 2 * var(--gut));margin:0 auto;padding:18px 0 14px;border-bottom:4px double var(--rule);text-align:center}
+.mast a{font-family:var(--serif);font-weight:700;font-size:1.3rem;letter-spacing:-.005em}
+.mast a span{color:var(--sub);font-weight:400;margin-right:.4em}
+.mast a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* article */
+.loading-paper{position:relative;width:100%;max-width:720px;min-height:60vh;margin:0 auto;display:grid;place-items:center;
+  font-family:var(--serif);font-style:italic;font-size:1.6rem;color:var(--sub)}
+.paper{position:relative;max-width:720px;margin:0 auto 140px;padding:36px var(--gut) 44px;font-family:var(--serif)}
+.paper h1{font-size:clamp(2rem,6vw,3rem);line-height:1.12;letter-spacing:-.012em;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.paper .meta{font-family:var(--sans);font-size:13px;line-height:1.5;letter-spacing:.02em;color:var(--sub);margin:0 0 24px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.paper img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;background:var(--line);margin:0 0 30px}
+.paper p{font-size:20px;line-height:1.8;margin:0 0 1.15em;text-wrap:pretty}
+@media (max-width:600px){.paper p{font-size:19px}}
 canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;touch-action:auto}
 body.draw canvas{pointer-events:auto;touch-action:none}
 body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -36,29 +48,30 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 .dock{position:fixed;z-index:30;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .row{display:flex;gap:10px;align-items:center}
-.dock button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;
-  min-height:46px;padding:0 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.dock button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  min-height:46px;padding:0 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.16)}
 .dock button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dock button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dock button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 #menu{width:52px;height:52px;padding:0;border-radius:50%;font-size:22px}
-#mode{min-height:52px;border-radius:26px;padding:0 18px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);
-  display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 24px)}
+#mode{min-height:52px;border-radius:26px;padding:0 20px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.24);
+  display:flex;flex-direction:column;gap:14px;max-width:calc(100vw - 24px)}
 .panel[hidden]{display:none}
 .panel .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .panel button{box-shadow:none;min-width:46px}
 .panel .sw{width:46px;padding:0;border-radius:50%;border:3px solid var(--line)}
-.panel .sw[aria-pressed="true"]{border-color:var(--ink);background-clip:padding-box}
-.panel .sw[aria-pressed="true"]::after{content:"";}
-.lbl{font-size:12px;color:var(--sub);width:100%}
+.panel .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--panel)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);width:100%}
 .dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
 #ind{position:fixed;z-index:25;pointer-events:none;border:2px solid var(--ink);border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);display:none}
 </style>
 </head>
 <body>
 
+<header class="mast"><a href="./"><span>&lsaquo;</span><b>News for English Learners</b></a></header>
+
 <article class="loading-paper" id="paper">
-  Loading...
+  Loading&hellip;
 </article>
 
 <div id="ind"></div>
@@ -122,8 +135,8 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
         element.className = 'paper';
         element.innerHTML =
           titleHTML +
-          '<img src="' + imageUrl + '">' +
           '<p class="meta">By ' + decodeURIComponent(data.result.author) + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
+          '<img src="' + imageUrl + '" alt="">' +
           paragrafHTML;
         if (window.markerAttach) window.markerAttach();
       }
