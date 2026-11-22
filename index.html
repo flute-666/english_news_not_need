@@ -171,7 +171,7 @@ fetch(GAS_API_URL + "?func=get_readable_news")
       console.log(element + '\n' + published + '\n' + elapsedHour);
       
       element.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
-      '<img class="img" src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
+      '<img src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image" width=500px>' +
       '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
       '<p>' + decodeURIComponent(heroNews.content).slice(0,199) + '...</p>' +
       '<div class="meta">' + decodeURIComponent(heroNews.author) + '&nbsp;|&nbsp; ' + elapsedHour + 'hours ago<div>' +
@@ -187,7 +187,7 @@ function howManyHoursAgo(date) {
   console.log("ok by howManyHoursAgo");
   const then = date.getTime();
   const now = new Date().getTime();
-  const elapsedHour = (now - then) / 3600000;
+  const elapsedHour = Math.round((now - then) / 3600000);
   return elapsedHour;
 }
   
