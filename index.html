@@ -177,7 +177,7 @@ fetch(GAS_API_URL + "?func=get_readable_news")
 
       const rankingNews = [newsDatas[(4 % numberOfNews)], newsDatas[(5 % numberOfNews)], newsDatas[(6 % numberOfNews)], newsDatas[(7 % numberOfNews)], newsDatas[(8 % numberOfNews)]];
       rankingElement = document.getElementById("rank");
-      rankingElement.innerText = rankingNews.map(news => {
+      rankingElement.innerHTML = rankingNews.map(news => {
         return '<li><a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
           '<span class="t">' + decodeURIComponent(news.title) + '</span></a></li>';
       }).join("");
