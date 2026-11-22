@@ -17,7 +17,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
-
+.loading-paper{position:relatice;min-width:680px;min-height:2048px;margin:auto;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;font-family:"newsreader"}
 .paper{position:relative;max-width:680px;margin:20px auto 140px;padding:36px 28px 44px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
   font-family:"Newsreader",Georgia,"Times New Roman",serif}
 .paper h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 10px;font-weight:700}
@@ -56,8 +56,8 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 </head>
 <body>
 
-<article class="paper" id="paper">
-  <br><br><br><br><br><br><br><br><br><br>Loading...<br><br><br><br><br><br><br><br><br><br>  
+<article class="loading-paper" id="paper">
+  Loading...
 </article>
 
 <div id="ind"></div>
@@ -116,11 +116,11 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
         }).join("");
         const paperHTML = 
           '<article class="paper" id="paper">' +
-          title HTML +
+          titleHTML +
           '<p class="meta">Local News &nbsp;|&nbsp; Updated November 22, 2026</p>' +
           paragrafHTML +
           '</article>;
-        element.innnerHTML = paperHTML;
+        element.outerHTML = paperHTML;
       }
     });
 (function(){
