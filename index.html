@@ -160,7 +160,6 @@ fetch(GAS_API_URL + "?func=get_readable_news")
       const element = document.getElementById("hero");
       const published = new Date(decodeURIComponent(heroNews.publishedAt));
       const elapsedHour = howManyHoursAgo(published);
-      console.log(element + '\n' + published + '\n' + elapsedHour);
       
       element.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
       '<img src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
@@ -171,13 +170,16 @@ fetch(GAS_API_URL + "?func=get_readable_news")
 
       const subHeroNews = [newsDatas[(1 % numberOfNews)], newsDatas[(2 % numberOfNews)], newsDatas[(3 % numberOfNews)]];
       element = document.getElementById("sub-hero");
-      element.innerHTML = subHeroNews.map(news => {
+      console.log(element);
+      subHeroNewsHTML = subHeroNews.map(news => {
         return '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
           '<img src="' + decodeURIComponent(news.urlToImage) + '" alt="sub hero news image">' +
           '<h3>' + decodeURIComponent(news.title) + '</h3>' +
-          '<div class="meta">' + howManyHoursAgo(new Date(decodeURIComponent(news.publishedAt))) + ' hours ago</div>'
-          '</a<';
+          '<div class="meta">' + howManyHoursAgo(new Date(decodeURIComponent(news.publishedAt))) + ' hours ago</div>' + 
+          '</a>';
       }).join("");
+      console.log(subHeroNewsHTML);
+      element.innerHTML = subHeroNewsHTML;
 
       
     }
@@ -188,7 +190,6 @@ fetch(GAS_API_URL + "?func=get_readable_news")
 
 function howManyHoursAgo(date) {
   if (!(date instanceof Date)) return;
-  console.log("ok by howManyHoursAgo");
   const then = date.getTime();
   const now = new Date().getTime();
   const elapsedHour = Math.round((now - then) / 3600000);
