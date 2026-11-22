@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>手書きマーク付き 英文読解</title>
+<title>News Viewer</title>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -57,7 +57,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 <body>
 
 <article class="paper" id="paper">
-  <p class="meta">Local News &nbsp;|&nbsp; Updated November 22, 2026</p>
+  <br><br><br><br><br><br><br><br><br><br>Loading...<br><br><br><br><br><br><br><br><br><br>  
 </article>
 
 <div id="ind"></div>
@@ -108,13 +108,19 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
     .then(function(data) {
       if (data.success) {
         const element = document.getElementById("paper")
-        element.insertAdjacentHTML('afterbegin', '<h1>' + decodeURIComponent(data.result.title) + '</h1>')
+        const titleHTML = '<h1>' + decodeURIComponent(data.result.title) + '</h1>';
         const articleBody = data.result.content;
         const paragrafs = articleBody.split('\n\n');
         const paragrafHTML = paragrafs.map(graf => {
           return '<p>' + decodeURIComponent(graf) + '</p>';
         }).join("");
-        element.insertAdjacentHTML('beforeend', paragrafHTML);
+        const paperHTML = 
+          '<article class="paper" id="paper">' +
+          title HTML +
+          '<p class="meta">Local News &nbsp;|&nbsp; Updated November 22, 2026</p>' +
+          paragrafHTML +
+          '</article>;
+        element.innnerHTML = paperHTML;
       }
     });
 (function(){
