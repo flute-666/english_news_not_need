@@ -162,13 +162,14 @@ fetch(GAS_API_URL + "?func=get_readable_news")
   .then(function(data) {
     if (data.success) {
       const newsDatas = data.result;
-      const numberOfNews = newsDatas.length
+      const numberOfNews = newsDatas.length;
 
-      const heroNews = newsDatas[(0 % newsDatas.length)]
-      const element = document.getElementById("hero")
-      console.log(element);
-      const published = new Date(decodeURIComponent(heroNews.publishedAt))
+      const heroNews = newsDatas[(0 % newsDatas.length)];
+      const element = document.getElementById("hero");
+      const published = new Date(decodeURIComponent(heroNews.publishedAt));
       const elapsedHour = houManyHourAgo(published);
+      console.log(element + '\n' + published + '\n' + elapsedHour);
+      
       element.innerHTML = '<a href="' + NEWS_BASE_URL + '/?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
       '<img class="img" src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
       '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
