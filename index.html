@@ -183,11 +183,7 @@ fetch(GAS_API_URL + "?func=get_readable_news")
 
       
     }
-  })
-  .catch(function() {
-    
   });
-
 function howManyHoursAgo(date) {
   if (!(date instanceof Date)) return;
   const then = date.getTime();
