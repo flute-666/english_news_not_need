@@ -97,48 +97,30 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;mar
     <a class="logo" href="#">News for English Leaners<small>A dream of making an impact on the global stage</small></a>
     <div class="date"><span id="today"></span><br>Last Updated <span id="time"></span></div>
   </div>
-  <nav aria-label="カテゴリ">
-    <div class="wrap">
-      <ul id="tabs">
-        <li><button aria-pressed="true" data-cat="all">Top</button></li>
-        <li><button aria-pressed="false" data-cat="international">International</button></li>
-        <li><button aria-pressed="false" data-cat="business">Business</button></li>
-        <li><button aria-pressed="false" data-cat="Technology">Technology</button></li>
-        <li><button aria-pressed="false" data-cat="sports">Sports</button></li>
-        <li><button aria-pressed="false" data-cat="entertainment">Entertainment</button></li>
-      </ul>
-    </div>
-  </nav>
 </header>
 
 <main class="wrap">
   <div class="grid">
     <div>
-      <article class="hero">
+      <article class="hero" id="hero">
         <a href="https://flute-666.github.io/english_news/viewer.html">
           <div class="img" style="--g:linear-gradient(135deg,#0b3b8c,#3a8dde)" data-icon="🏙️"></div>
           <h2>駅前再開発が最終段階へ、来春に新しい複合施設が開業予定</h2>
           <p>商業施設、図書館、公園を一体化した大型プロジェクト。地元住民向けの内覧会も計画されている。</p>
-          <div class="meta"><span class="cat" style="color:var(--c1)">国内</span>2時間前</div>
+          <div class="meta">2時間前</div>
         </a>
       </article>
 
-      <div class="sub-hero">
-        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#276749,#68d391)" data-icon="🚀"></div><h3>小型衛星の打ち上げに成功、民間企業が国内で初めて実証</h3><div class="meta"><span class="cat" style="color:var(--c2)">IT</span>4時間前</div></a>
-        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#975a16,#f6ad55)" data-icon="📈"></div><h3>円相場が小幅に上昇、輸出関連株に買いが先行</h3><div class="meta"><span class="cat" style="color:var(--c3)">経済</span>5時間前</div></a>
-        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#9c4221,#fbb982)" data-icon="⚽"></div><h3>代表チームが逆転勝利、決勝トーナメント進出に王手</h3><div class="meta"><span class="cat" style="color:var(--c5)">スポーツ</span>6時間前</div></a>
+      <div class="sub-hero" id="sub-hero">
+        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#276749,#68d391)" data-icon="🚀"></div><h3>小型衛星の打ち上げに成功、民間企業が国内で初めて実証</h3><div class="meta">4時間前</div></a>
+        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#975a16,#f6ad55)" data-icon="📈"></div><h3>円相場が小幅に上昇、輸出関連株に買いが先行</h3><div class="meta">5時間前</div></a>
+        <a href="#"><div class="img" style="--g:linear-gradient(135deg,#9c4221,#fbb982)" data-icon="⚽"></div><h3>代表チームが逆転勝利、決勝トーナメント進出に王手</h3><div class="meta">6時間前</div></a>
       </div>
-
-      <section class="latest" aria-labelledby="lt">
-        <h2 class="sec-title" id="lt">新着ニュース</h2>
-        <div id="list"></div>
-        <p class="empty" id="empty" hidden>このカテゴリの記事はまだありません。</p>
-      </section>
     </div>
 
     <aside>
       <section>
-        <h2>アクセスランキング</h2>
+        <h2>Access Ranking</h2>
         <ol class="rank">
           <li><a href="#"><span class="t">高校生向けプログラミング大会、参加者が過去最多に</span></a></li>
           <li><a href="#"><span class="t">春の新生活、家電の価格動向を専門家が解説</span></a></li>
@@ -154,7 +136,6 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;mar
           <dt>TOPIX</dt><dd>2,731.08 <span class="up">▲0.41%</span></dd>
           <dt>ドル/円</dt><dd>148.32 <span class="down">▼0.18%</span></dd>
         </dl>
-        <div class="meta">※表示はダミーデータです</div>
       </section>
       <section>
         <h2>東京の天気</h2>
@@ -167,43 +148,47 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;padding:0;mar
 <footer>
   <div class="wrap">
     <ul><li><a href="#">会社概要</a></li><li><a href="#">利用規約</a></li><li><a href="#">プライバシーポリシー</a></li><li><a href="#">お問い合わせ</a></li></ul>
-    <p>このページの記事・数値はすべて架空のダミーです。© ニュース日和</p>
+    <p>© News for English Learners</p>
   </div>
 </footer>
 
 <script>
-const articles = [
-  {c:"国内", t:"市立図書館が24時間のオンライン予約窓口を開設", d:"貸出予約から延長手続きまで、スマートフォンで完結できるようになる。", g:"#2b6cb0,#90cdf4", i:"📚", h:"1時間前"},
-  {c:"国際", t:"各国の首脳が気候変動対策で共同声明、数値目標を再確認", d:"再生可能エネルギーの導入拡大に向け、新たな資金支援の枠組みも議論された。", g:"#4a5568,#a0aec0", i:"🌍", h:"2時間前"},
-  {c:"経済", t:"大手小売が値下げ競争に参入、食料品の価格はどう動く", d:"物流コストの低下を背景に、日用品を中心に値下げの動きが広がっている。", g:"#975a16,#f6ad55", i:"🛒", h:"3時間前"},
-  {c:"IT", t:"生成AIを使った学習支援ツール、全国の学校で試験導入", d:"宿題の解説や英作文の添削など、教員の負担軽減にもつながると期待される。", g:"#553c9a,#b794f4", i:"🤖", h:"3時間前"},
-  {c:"スポーツ", t:"駅伝大会で大学チームが大会新記録、最終区間で逆転", d:"最終区間で約30秒差をひっくり返し、沿道から大きな歓声が上がった。", g:"#9c4221,#fbb982", i:"🏃", h:"4時間前"},
-  {c:"文化", t:"伝統工芸展が週末から開幕、体験コーナーに行列", d:"職人による実演のほか、来場者が参加できるワークショップも用意されている。", g:"#702459,#f687b3", i:"🎎", h:"5時間前"},
-  {c:"IT", t:"量子コンピュータの誤り訂正で前進、研究チームが発表", d:"実用化にはなお課題が残るものの、計算の安定性が大きく向上したという。", g:"#2c5282,#63b3ed", i:"🔬", h:"6時間前"},
-  {c:"国内", t:"台風の進路予想を更新、週末にかけて西日本で大雨のおそれ", d:"気象庁は早めの避難準備や、側溝・ハザードマップの確認を呼びかけている。", g:"#2d3748,#718096", i:"🌀", h:"7時間前"},
-  {c:"経済", t:"新卒の初任給引き上げが相次ぐ、人材確保の競争が加速", d:"IT・製造を中心に、初任給を大幅に引き上げる企業が増えている。", g:"#276749,#9ae6b4", i:"💴", h:"8時間前"}
-];
-const colors = {国内:"var(--c1)",国際:"var(--c4)",経済:"var(--c3)",IT:"var(--c2)",スポーツ:"var(--c5)",文化:"#b83280"};
-const list = document.getElementById("list"), empty = document.getElementById("empty");
 
-list.innerHTML = articles.map(a => `
-  <a class="item" href="#" data-cat="${a.c}">
-    <div class="img" style="--g:linear-gradient(135deg,${a.g})" data-icon="${a.i}"></div>
-    <div><h3>${a.t}</h3><p>${a.d}</p>
-    <div class="meta"><span class="cat" style="color:${colors[a.c]}">${a.c}</span>${a.h}</div></div>
-  </a>`).join("");
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
+const NEWS_BASE_URL = "https://flute-666.github.io/english_news/viewer.html";
 
-document.getElementById("tabs").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  const cat = b.dataset.cat; let n = 0;
-  list.querySelectorAll(".item").forEach(el => {
-    const show = cat === "all" || el.dataset.cat === cat;
-    el.hidden = !show; if (show) n++;
+fetch(GAS_API_URL + "?func=get_readable_news)
+  .then(function(res) {return res.json(); })
+  .then(function(data) {
+    if (data.success) {
+      const newsDatas = data.result;
+      const numberOfNews = newsDatas.length
+
+      const heroNews = newsDatas[(1 % newsDatas.length)]
+      const element = document.getElementById("hero")
+      const published = new Date(decodeURIComponent(heroNews.publishedAt))
+      const elapsedHour = houManyHourAgo(published);
+      element.innerHTML = 
+      '<a href="' + NEWS_BASE_URL + '/?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
+      '<img class="img" src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
+      '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
+      '<p>' + decodeURIComponent(heroNews.content).slice(0,199) + '...</p>' +
+      '<div class="meta">' + decodeURIComponent(heroNews.author) + '&nbsp;|&nbsp; ' + elapsedHour + 'hours ago<div>' +
+      '</a>';
+    }
+  })
+  .catch(function() {
+    
   });
-  empty.hidden = n > 0;
-});
 
+function howManyHoursAgo(date) {
+  if (!(date instanceof Date)) return;
+  const then = date.getTime();
+  const now = new Date().getTime();
+  const elapsedHour = (now - then) / 3600000;
+  return elapsedHour;
+}
+  
 const now = new Date();
 document.getElementById("today").textContent = now.toLocaleString("en-US").slice(0,10);
 document.getElementById("time").textContent = now.toTimeString().slice(0,5);
