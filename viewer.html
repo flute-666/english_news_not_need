@@ -114,10 +114,12 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
         const paragrafHTML = paragrafs.map(graf => {
           return '<p>' + decodeURIComponent(graf) + '</p>';
         }).join("");
+        const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));
+        const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
         const paperHTML = 
           '<article class="paper" id="paper">' +
           titleHTML +
-          '<p class="meta">Local News &nbsp;|&nbsp; Updated November 22, 2026</p>' +
+          '<p class="meta">By ' + data.result.author + '&nbsp;|&nbsp; Published' + publishedString + '</p>' +
           paragrafHTML +
           '</article>';
         element.outerHTML = paperHTML;
