@@ -115,7 +115,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
     .then(function(data) {
       if (data.success) {
         const element = document.getElementById("article-title")
-        element.innnerText(data.result.title);
+        element.innnerText = decodeURIComponent(data.result.title);
       }
     });
 (function(){
