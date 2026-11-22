@@ -50,9 +50,9 @@ nav button[aria-pressed="true"]{border-bottom-color:#fff;font-weight:700}
 main{padding:24px 0 40px}
 .grid{display:grid;grid-template-columns:1fr 320px;gap:24px}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
-.img{display:block;border-radius:6px;background:var(--g);aspect-ratio:16/9;position:relative;overflow:hidden}
-.img::after{content:attr(data-icon);position:absolute;right:14px;bottom:6px;font-size:3.2rem;opacity:.35;line-height:1}
-.hero .img{aspect-ratio:2/1}
+img{display:block;border-radius:6px;background:var(--g);aspect-ratio:16/9;position:relative;overflow:hidden}
+img::after{content:attr(data-icon);position:absolute;right:14px;bottom:6px;font-size:3.2rem;opacity:.35;line-height:1}
+.hero img{aspect-ratio:2/1}
 .hero h2{font-size:clamp(1.5rem,3.6vw,2.2rem);line-height:1.35;margin:14px 0 8px;font-weight:900}
 .hero p{margin:0;color:var(--sub)}
 .meta{font-size:.78rem;color:var(--sub);margin-top:4px}
@@ -170,7 +170,7 @@ fetch(GAS_API_URL + "?func=get_readable_news")
       const elapsedHour = howManyHoursAgo(published);
       console.log(element + '\n' + published + '\n' + elapsedHour);
       
-      element.innerHTML = '<a href="' + NEWS_BASE_URL + '/?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
+      element.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
       '<img class="img" src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
       '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
       '<p>' + decodeURIComponent(heroNews.content).slice(0,199) + '...</p>' +
