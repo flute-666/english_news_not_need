@@ -175,6 +175,7 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
       var firstChar = key.slice(1,2);
       
       if (firstChar < 'n') {
+        console.log("a");
         if (index1) {indexDict = index1;}
         else {
         fetch('./eng_part1_index.json')
@@ -186,21 +187,21 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
           .catch(e => { index1 = null; });
         } 
       } else {
+        console.log("b");
         if (index2) {indexDict = index2}
         else {
         fetch('./eng_part2_index.json')
           .then(r => {
-            if (!r.ok) { 
-              console.log("error a");
+            if (!r.ok) {
               throw Error();
             }
             return r.json()
           })
           .then(d => { [index2,indexDict] = [d,d];})
-          .catch(e => { console.log("error b"); index2 = null;});
+          .catch(e => { index2 = null;});
         }
       }
-
+      console.log(indexDict);
       if (indexDict && indexDict.hasOwnProperty(key)) {
         var words = Object.values(indexDict[key])
         var set = new Set(words.reduce( (newArr,elem) => {
