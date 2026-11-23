@@ -73,6 +73,8 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--sub);margin-right:4px}
 .dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
 #ind{position:fixed;z-index:25;pointer-events:none;border:2px solid var(--ink);border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);display:none}
+.dict-pop{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:min(42vh,360px);overflow:auto;padding:18px 48px 18px 18px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28);font:15px/1.65 var(--sans)}
+.dict-pop[hidden]{display:none}.dict-pop h2{font:700 21px/1.3 var(--serif);margin:0 0 8px;color:var(--accent)}.dict-pop .dict-close{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--sub);font-size:24px;padding:4px 10px;cursor:pointer}.dict-word{cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -84,6 +86,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 </article>
 
 <div id="ind"></div>
+<section class="dict-pop" id="dictPop" role="status" aria-live="polite" hidden><button class="dict-close" id="dictClose" aria-label="閉じる">×</button><h2 id="dictHead"></h2><div id="dictBody"></div></section>
 
 <div class="dock">
   <div class="panel" id="panel" hidden>
@@ -135,7 +138,7 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
         const paragrafs = articleBody.split('\n\n');
         const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));        
         const paragrafHTML = paragrafs.map(graf => {
-          return '<p>' + decodeURIComponent(graf) + '</p>';
+          return '<p>' + decodeURIComponent(graf).replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
         }).join("");
         const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
         element.className = 'paper';
@@ -151,6 +154,38 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
       var el = document.getElementById('paper');
       if (el) el.textContent = 'I could not load the article.';
     });
+(function(){
+  var dict=null, pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');
+  function norm(v){return String(v||'').trim().toLowerCase().replace(/^to /,'');}
+  function lookup(key){
+    if(!dict)return null;
+    if(Array.isArray(dict))return dict.find(function(x){return norm(x.word||x.headword||x.term||x.expression)===key;});
+    if(typeof dict==='object'){
+      if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
+      var k=Object.keys(dict).find(function(x){return norm(x)===key;}); return k===undefined?null:dict[k];
+    } return null;
+  }
+  function show(word){
+    var entry=lookup(norm(word)); head.textContent=word; body.replaceChildren();
+    if(!dict)body.textContent='辞書を読み込めませんでした。';
+    else if(entry==null)body.textContent='辞書に見つかりませんでした。';
+    else if(typeof entry==='string')body.textContent=entry;
+    else if(Array.isArray(entry))body.textContent=entry.map(function(x){return typeof x==='string'?x:JSON.stringify(x);}).join('\n');
+    else {var meaning=entry.meaning||entry.meanings||entry.definition||entry.japanese||entry.translation||entry.gloss||entry.def||entry.explanation;
+      if(meaning==null)meaning=Object.keys(entry).filter(function(k){return !['word','headword','term','expression'].includes(k);}).map(function(k){return k+': '+(Array.isArray(entry[k])?entry[k].join(' / '):entry[k]);}).join('\n');
+      body.textContent=Array.isArray(meaning)?meaning.join('\n'):String(meaning||'意味の情報がありません。');}
+    pop.hidden=false;
+  }
+  fetch('./ejdict.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){dict=d;}).catch(function(){dict=null;});
+  document.getElementById('paper').addEventListener('click',function(e){if(document.body.classList.contains('draw'))return;var el=e.target.closest('.dict-word');if(el)show(el.textContent);});
+  document.getElementById('dictClose').addEventListener('click',function(){pop.hidden=true;});
+  document.getElementById('paper').addEventListener('dblclick',function(e){
+    if(document.body.classList.contains('draw')||e.target.closest('canvas'))return;
+    var range=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(!range)return;
+    var node=range.startContainer;if(node.nodeType!==3)return;var text=node.nodeValue,i=range.startOffset,re=/[A-Za-z]+(?:['’-][A-Za-z]+)*/g,m;
+    while((m=re.exec(text)))if(i>=m.index&&i<=m.index+m[0].length){show(m[0]);return;}
+  });
+})();
 (function(){
   var paper=document.getElementById('paper'), cv=document.createElement('canvas'), ctx=cv.getContext('2d');
   paper.appendChild(cv);
