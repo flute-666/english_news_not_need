@@ -193,7 +193,7 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
             if (!r.ok) { throw Error(); }
             return r.json()
           })
-          .then(d => { [index2,indexDict] = [d,d];}
+          .then(d => { [index2,indexDict] = [d,d];})
           .catch(e => { index2 = null;});
         }
       }
