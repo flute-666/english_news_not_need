@@ -191,17 +191,17 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
         fetch('./eng_part2_index.json')
           .then(r => {
             if (!r.ok) { 
-              console.log("error");
+              console.log("error a");
               throw Error();
             }
             return r.json()
           })
           .then(d => { [index2,indexDict] = [d,d];})
-          .catch(e => { index2 = null;});
+          .catch(e => { console.log("error b"); index2 = null;});
         }
       }
 
-      if (indexDict || indexDict.hasOwnProperty(key)) {
+      if (indexDict && indexDict.hasOwnProperty(key)) {
         var words = Object.values(indexDict[key])
         var set = new Set(words.reduce( (newArr,elem) => {
           return  newArr.concat(elem)
