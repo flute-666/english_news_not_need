@@ -115,75 +115,154 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
   </div>
   <div class="row">
     <button id="menu" aria-label="メニュー" aria-expanded="false">🖊️</button>
-    <button id="mode" aria-pressed="false">✋ スクロール</button>
+    <button id="mode" aria-pressed="false">✋ Scroll</button>
   </div>
 </div>
 
 <script>
 
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
+var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
 
-  var params = new URLSearchParams(window.location.search);
-  var newsId = params.get('newsId') || "";
+var params = new URLSearchParams(window.location.search);
+var newsId = params.get('newsId') || "";
 
-  fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data.success) {
-        const element = document.getElementById("paper")
-        
-        const titleHTML = '<h1>' + decodeURIComponent(data.result.title) + '</h1>';
-        const imageUrl = decodeURIComponent(data.result.urlToImage);
-        const articleBody = decodeURIComponent(data.result.content);
-        const paragrafs = articleBody.split('\n\n');
-        const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));        
-        const paragrafHTML = paragrafs.map(graf => {
-          return '<p>' + decodeURIComponent(graf).replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
-        }).join("");
-        const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-        element.className = 'paper';
-        element.innerHTML =
-          titleHTML +
-          '<p class="meta">By ' + decodeURIComponent(data.result.author) + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
-          '<img src="' + imageUrl + '" alt="">' +
-          paragrafHTML;
-        if (window.markerAttach) window.markerAttach();
-      }
-    })
-    .catch(function() {
-      var el = document.getElementById('paper');
-      if (el) el.textContent = 'I could not load the article.';
-    });
+var index1
+var index2
+
+fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.success) {
+      const element = document.getElementById("paper")
+      
+      const titleHTML = '<h1>' + decodeURIComponent(data.result.title) + '</h1>';
+      const imageUrl = decodeURIComponent(data.result.urlToImage);
+      const articleBody = decodeURIComponent(data.result.content);
+      const paragrafs = articleBody.split('\n\n');
+      const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));        
+      const paragrafHTML = paragrafs.map(graf => {
+        return '<p>' + decodeURIComponent(graf).replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
+      }).join("");
+      const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+      element.className = 'paper';
+      element.innerHTML =
+        titleHTML +
+        '<p class="meta">By ' + decodeURIComponent(data.result.author) + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
+        '<img src="' + imageUrl + '" alt="">' +
+        paragrafHTML;
+      if (window.markerAttach) window.markerAttach();
+    }
+  })
+  .catch(function() {
+    var el = document.getElementById('paper');
+    if (el) el.textContent = 'I could not load the article.';
+  });
+  
 (function(){
   var dict=null, pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');
-  function norm(v){return String(v||'').trim().toLowerCase().replace(/^to /,'');}
+  
+  function norm(v) {
+    return String( v || '').trim().toLowerCase().replace(/^to /,'');
+  }
+  
   function lookup(key){
     if(!dict)return null;
-    if(Array.isArray(dict))return dict.find(function(x){return norm(x.word||x.headword||x.term||x.expression)===key;});
     if(typeof dict==='object'){
-      if(Object.prototype.hasOwnProperty.call(dict,key))return dict[key];
-      var k=Object.keys(dict).find(function(x){return norm(x)===key;}); return k===undefined?null:dict[k];
-    } return null;
+      if (dict.hasOwnProperty(key)) {
+        return dict[key];
+      }
+      var indexDict
+      var firstChar = key.slice(1,2);
+      
+      if (firstChar < 'n') {
+        if (index1) {indexDict = index1;}
+        else {
+        fetch('./eng_part1_index.json')
+          .then(r => {
+            if (!r.ok) { throw Error(); }
+            return r.json()
+          })
+          .then(d => { [index1, index_dict] = [d, d];}
+          .catch( => { index1 = null; });
+      } else {
+        if (index2) {indexDict = index2}
+        else {
+        fetch('./eng_part2_index.json')
+          .then(r => {
+            if (!r.ok) { throw Error(); }
+            return r.json()
+          })
+          .then(d => { [index2,indexDict] = [d,d];}
+          .catch(e => { index2 = null;});
+        }
+      }
+
+      if (indexDict.hasOwnProperty(key)) {
+        var words = Object.values(indexDict[key])
+        var set = new Set(words.reduce( (newArr,elem) => {
+          return  newArr.concat(elem)
+        }, [] ));
+        return dict[set[0]];
+      }
+    } 
+    return null;
   }
+  
   function show(word){
-    var entry=lookup(norm(word)); head.textContent=word; body.replaceChildren();
-    if(!dict)body.textContent='辞書を読み込めませんでした。';
-    else if(entry==null)body.textContent='辞書に見つかりませんでした。';
-    else if(typeof entry==='string')body.textContent=entry;
-    else if(Array.isArray(entry))body.textContent=entry.map(function(x){return typeof x==='string'?x:JSON.stringify(x);}).join('\n');
-    else {var meaning=entry.meaning||entry.meanings||entry.definition||entry.japanese||entry.translation||entry.gloss||entry.def||entry.explanation;
-      if(meaning==null)meaning=Object.keys(entry).filter(function(k){return !['word','headword','term','expression'].includes(k);}).map(function(k){return k+': '+(Array.isArray(entry[k])?entry[k].join(' / '):entry[k]);}).join('\n');
+    var entry = lookup(norm(word)); 
+    head.textContent=word; 
+    body.replaceChildren();
+    
+    if (!dict) {
+      body.textContent = '辞書を読み込めませんでした。';
+    } else if (entry==null) {
+      body.textContent='辞書に見つかりませんでした。';
+    } else if (typeof entry==='string') {
+      body.textContent=entry;
+    } else if (Array.isArray(entry)) {
+      body.textContent=entry.map(x => {
+      return typeof x==='string' 
+        ? x
+        : JSON.stringify(x);
+    }).join('\n');
+    } else {
+      var meaning = entry.meaning || entry.meanings || entry.definition || entry.japanese || entry.translation || entry.gloss || entry.def || entry.explanation;
+      if (meaning==null) {
+        meaning = Object.keys(entry).filter(k => {
+          return !['word','headword','term','expression'].includes(k);}).map(k => {
+            return k+': '+(Array.isArray(entry[k])?entry[k].join(' / '):entry[k]);
+          }).join('\n');
+      }
       body.textContent=Array.isArray(meaning)?meaning.join('\n'):String(meaning||'意味の情報がありません。');}
     pop.hidden=false;
   }
-  fetch('./ejdict.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){dict=d;}).catch(function(){dict=null;});
-  document.getElementById('paper').addEventListener('click',function(e){if(document.body.classList.contains('draw'))return;var el=e.target.closest('.dict-word');if(el)show(el.textContent);});
+  
+  fetch('./ejdict.json')
+    .then(function(r){
+      if(!r.ok) throw Error();
+      return r.json();
+    })
+    .then(function(d){dict=d;})
+    .catch(function(){dict=null;});
+  
+  document.getElementById('paper').addEventListener(
+    'click',function(e){ 
+      if(document.body.classList.contains('draw')) return;
+      var el=e.target.closest('.dict-word');
+      if(el)show(el.textContent);
+    }
+  );
   document.getElementById('dictClose').addEventListener('click',function(){pop.hidden=true;});
   document.getElementById('paper').addEventListener('dblclick',function(e){
-    if(document.body.classList.contains('draw')||e.target.closest('canvas'))return;
-    var range=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(!range)return;
-    var node=range.startContainer;if(node.nodeType!==3)return;var text=node.nodeValue,i=range.startOffset,re=/[A-Za-z]+(?:['’-][A-Za-z]+)*/g,m;
-    while((m=re.exec(text)))if(i>=m.index&&i<=m.index+m[0].length){show(m[0]);return;}
+    if(document.body.classList.contains('draw') || e.target.closest('canvas')) return;
+    var range=document.caretRangeFromPoint 
+      ? document.caretRangeFromPoint(e.clientX,e.clientY)
+      :null;
+    if (!range) return;
+    var node=range.startContainer;
+    if(node.nodeType!==3) return;
+    var text=node.nodeValue, i=range.startOffset, re=/[A-Za-z]+(?:['’-][A-Za-z]+)*/g,m;
+    while ((m=re.exec(text))) if(i>=m.index&&i<=m.index+m[0].length) {show(m[0]);return;}
   });
 })();
 (function(){
