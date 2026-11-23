@@ -183,7 +183,7 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
             return r.json()
           })
           .then(d => { [index1, index_dict] = [d, d];})
-          .catch( => { index1 = null; });
+          .catch(e => { index1 = null; });
       } else {
         if (index2) {indexDict = index2}
         else {
